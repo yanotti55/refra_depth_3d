@@ -50,6 +50,18 @@ sealed class Screen(val route: String) {
         fun idAndLocation(id: Long, gpsLocationNameCity: String, gpsLocationNameCountry: String) = "$route?mediaId=$id&gpsLocationNameCity=$gpsLocationNameCity&gpsLocationNameCountry=$gpsLocationNameCountry"
     }
 
+    data object DepthPhotoScreen : Screen("depth_photo_screen") {
+        fun mediaUri() = "$route?mediaUri={mediaUri}&viewerSession={viewerSession}"
+
+        /**
+         * A viewer session is deliberately part of the route.  The renderer owns a
+         * native Surface and must never be restored as the same Compose view after
+         * it was detached by a previous viewer entry.
+         */
+        fun mediaUri(uri: String, viewerSession: String = java.util.UUID.randomUUID().toString()) =
+            "$route?mediaUri=${android.net.Uri.encode(uri)}&viewerSession=$viewerSession"
+    }
+
     data object LocationTimelineScreen : Screen("location_timeline_screen") {
 
         fun location() = "$route?gpsLocationNameCity={gpsLocationNameCity}&gpsLocationNameCountry={gpsLocationNameCountry}"

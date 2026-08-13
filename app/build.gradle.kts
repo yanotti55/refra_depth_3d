@@ -54,6 +54,19 @@ val copySegmentModelsTask = tasks.register<Copy>("copySegmentModels") {
     into(layout.buildDirectory.dir("generated/assets/ml-models"))
 }
 
+// Debug APKs bundle only the pinned, locally verified Preview depth model.
+// The source remains outside Git; runtime installation verifies its bytes again.
+val copyDepthPhotoPreviewModelTask = tasks.register<Copy>("copyDepthPhotoPreviewModel") {
+    val previewModel = file("C:/tmp/depth_anything_v2_vits.onnx")
+    from(previewModel)
+    into(layout.buildDirectory.dir("generated/assets/depth-photo-model"))
+    doFirst {
+        check(previewModel.isFile && previewModel.length() == 98_990_827L) {
+            "The verified Preview depth model is missing or has an unexpected size: $previewModel"
+        }
+    }
+}
+
 tasks.configureEach {
     val mergesAssets = name.contains("merge", ignoreCase = true) &&
         name.contains("Assets", ignoreCase = true)
@@ -67,6 +80,9 @@ tasks.configureEach {
         // Reassemble any split large models (e.g. arcface.onnx) into the ml-models
         // asset dir before the APK asset merge reads it.
         dependsOn(":ml-models:assembleModels")
+    }
+    if ((mergesAssets || readsMlAssets) && (name.contains("Debug", ignoreCase = true) || name.contains("WithML", ignoreCase = true))) {
+        dependsOn(copyDepthPhotoPreviewModelTask)
     }
     // Guard: fail the build if an unmanaged asset exceeds GitHub's 100 MB limit.
     if (name.startsWith("assemble") || name.startsWith("bundle")) {
@@ -109,7 +125,6 @@ android {
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.31.6"
         }
     }
 
@@ -117,7 +132,10 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("release_key.jks")
+            // CI continues to use the repository-local key; local release
+            // verification may provide an external keystore without copying it
+            // into the project.
+            storeFile = file(System.getenv("SIGNING_STORE_FILE") ?: "release_key.jks")
             storePassword = System.getenv("SIGNING_STORE_PASSWORD")
             keyAlias = System.getenv("SIGNING_KEY_ALIAS")
             keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
@@ -241,6 +259,9 @@ android {
     }
 
     sourceSets {
+        getByName("debug").assets.srcDir("${layout.buildDirectory.get().asFile}/generated/assets/depth-photo-model")
+        // Local test distribution only: normal NoML Release remains model-free.
+        maybeCreate("WithML").assets.srcDir("${layout.buildDirectory.get().asFile}/generated/assets/depth-photo-model")
         getByName("main") {
             // Conditional maps/offline source set
             if (!isOffline) {
@@ -485,6 +506,9 @@ dependencies {
 
     // Worker
     implementation(libs.androidx.work.runtime.ktx)
+
+    implementation(libs.filament.android)
+    implementation(libs.filamat.android)
 
     // Composable - Scrollbar
     implementation(project(":libs:scrollbar"))

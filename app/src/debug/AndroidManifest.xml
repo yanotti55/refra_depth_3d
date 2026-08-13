@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".feature_node.depthphoto.renderer.DepthPhotoPrototypeActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:label="Depth Photo Prototype">
+            <intent-filter>
+                <action android:name="com.dot.gallery.action.DEPTH_PHOTO_PROTOTYPE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".feature_node.depthphoto.pipeline.DepthPhotoDebugEnqueueReceiver" android:exported="true">
+            <intent-filter><action android:name="com.dot.gallery.debug.action.ENQUEUE_DEPTH_PHOTO" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>

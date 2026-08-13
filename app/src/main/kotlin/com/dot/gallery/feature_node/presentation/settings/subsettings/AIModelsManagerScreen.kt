@@ -77,6 +77,7 @@ import com.dot.gallery.core.ml.ModelFileInfo
 import com.dot.gallery.core.ml.ModelGroup
 import com.dot.gallery.core.ml.ModelStatus
 import com.dot.gallery.core.presentation.components.NavigationBackButton
+import com.dot.gallery.feature_node.depthphoto.pipeline.DepthAnythingV2SmallCandidate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -223,6 +224,23 @@ fun AIModelsManagerScreen(
                     sourceUrl = "https://huggingface.co/garavv/arcface-onnx"
                 )
             }
+            item(key = "group_depth_photo") {
+                val descriptor = DepthAnythingV2SmallCandidate.descriptor
+                ModelGroupSection(
+                    viewModel = viewModel,
+                    group = ModelGroup.DEPTH_PHOTO,
+                    title = stringResource(R.string.ai_models_group_depth_photo_title),
+                    description = stringResource(R.string.ai_models_group_depth_photo_desc),
+                    downloadSummary = stringResource(R.string.ai_models_group_depth_photo_download_summary),
+                    readySummary = stringResource(R.string.ai_models_group_depth_photo_ready_summary),
+                    sourceLabel = stringResource(R.string.ai_models_source_depth_photo_url),
+                    sourceUrl = descriptor.sourceUrl,
+                    modelDetails = "Model: ${descriptor.id} (${descriptor.version})\n" +
+                        "Source revision: ${descriptor.sourceRevision}\n" +
+                        "Code license: ${descriptor.codeLicense}\n" +
+                        "Weight license: ${descriptor.weightLicense}"
+                )
+            }
         }
     }
 }
@@ -242,7 +260,8 @@ private fun ModelGroupSection(
     downloadSummary: String,
     readySummary: String,
     sourceLabel: String,
-    sourceUrl: String
+    sourceUrl: String,
+    modelDetails: String? = null,
 ) {
     val context = LocalContext.current
     val status by viewModel.modelStatus(group).collectAsStateWithLifecycle()
@@ -350,6 +369,14 @@ private fun ModelGroupSection(
                 text = actionSummary,
                 style = MaterialTheme.typography.bodySmall,
                 fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        modelDetails?.let { details ->
+            Text(
+                text = details,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

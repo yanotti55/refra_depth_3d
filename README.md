@@ -51,3 +51,35 @@
     - Please open a new feature request under 'Issues' tab and if the feature will be considered useful and possible can be added.
 - Can you remove permission [X]?
     - Several permissions (e.g. Internet connectivity, location) are for showing a map preview of your current photo location data. If you do not need this feature, you can download an `offline` release from the [Releases page](https://github.com/IacobIonut01/ReFra/releases).
+
+<!-- BEGIN REFRa DEPTH PHOTO FORK NOTES -->
+## Depth Photo Fork Notes
+
+This fork keeps the upstream ReFra gallery experience and adds an experimental,
+on-device **3D Photo** feature for still images. It generates a relative depth
+map, caches a layered depth package, and renders bounded motion parallax in the
+media viewer. The AI Model Manager also exposes the 3D Photo Depth model with
+its source, license metadata, file size, SHA-256 verification status, and
+delete/install controls.
+
+### Use
+
+1. Open a still image in the media viewer and tap the cube-shaped **3D Photo** action.
+2. Wait for the local depth package to be generated, or open a previously cached package.
+3. Tilt the device or drag the image to view the parallax. Long-press to recenter motion.
+4. Manage the model from **Settings > AI Model Manager > 3D Photo Depth**.
+5. After a 3D photo has been generated, its thumbnail shows a 3D icon in the grid. Opening it
+   again loads the validated cached package immediately.
+
+### Technology
+
+- ONNX Runtime with the verified Depth Anything V2 Small ONNX artifact
+- Google Filament for the layered, sensor- and touch-controlled renderer
+- Hash-validated, versioned on-device layered-depth cache packages
+
+### Project Scope
+
+This repository is a personal experimental and publishing project. Pull requests
+and issue reports are not accepted. If you would like to use or modify this
+code, please freely **fork** it and continue independently.
+<!-- END REFRa DEPTH PHOTO FORK NOTES -->

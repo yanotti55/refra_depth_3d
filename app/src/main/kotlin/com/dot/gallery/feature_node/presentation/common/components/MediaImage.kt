@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +40,9 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,11 +70,14 @@ import com.dot.gallery.feature_node.domain.util.isCloud
 import com.dot.gallery.feature_node.domain.util.isEncrypted
 import com.dot.gallery.feature_node.domain.util.isFavorite
 import com.dot.gallery.feature_node.domain.util.isVideo
+import com.dot.gallery.feature_node.depthphoto.pipeline.DepthPhotoCacheIndex
 import com.dot.gallery.feature_node.presentation.mediaview.components.video.VideoDurationHeader
 import com.dot.gallery.feature_node.presentation.mediaview.rememberedDerivedState
 import com.github.panpf.sketch.request.ImageRequest
 import com.github.panpf.sketch.resize.Precision
 import com.github.panpf.sketch.sketch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Per-grid hoist of the global flows every [MediaImage] cell would otherwise collect
@@ -162,6 +168,12 @@ fun <T : Media> MediaImage(
         RoundedCornerShape(selectedShapeSize)
     }
     val context = LocalContext.current
+    var hasDepthPhotoCache by remember(media.getUri()) { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(media.getUri()) {
+        hasDepthPhotoCache = withContext(Dispatchers.IO) {
+            DepthPhotoCacheIndex(context.applicationContext).hasPublishedPackage(media.getUri().toString())
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -239,6 +251,21 @@ fun <T : Media> MediaImage(
                     .padding(selectedSize / 1.5f)
                     .scale(scale),
                 media = media
+            )
+        }
+
+        if (hasDepthPhotoCache) {
+            Icon(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(selectedSize / 1.5f)
+                    .scale(scale)
+                    .padding(7.dp)
+                    .size(18.dp)
+                    .advancedShadow(cornersRadius = 9.dp, shadowBlurRadius = 5.dp, alpha = 0.4f),
+                imageVector = Icons.Outlined.ViewInAr,
+                tint = Color.White,
+                contentDescription = "3D photo cached"
             )
         }
 

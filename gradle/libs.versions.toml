@@ -62,6 +62,7 @@ lifecycleProcess = "2.11.0"
 glide-compose = "1.0.0-beta09"
 glide-ksp = "5.0.7"
 desugarJdkLibs = "2.1.5"
+filament = "1.71.6"
 
 [libraries]
 # AndroidX
@@ -183,6 +184,8 @@ material = { module = "com.google.android.material:material", version.ref = "mat
 fuzzywuzzy-kotlin = { module = "com.github.jens-muenker:fuzzywuzzy-kotlin", version.ref = "fuzzywuzzyKotlin" }
 
 # Glide
+filament-android = { module = "com.google.android.filament:filament-android", version.ref = "filament" }
+filamat-android = { module = "com.google.android.filament:filamat-android", version.ref = "filament" }
 glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "glide-compose" }
 glide-ksp = { module = "com.github.bumptech.glide:ksp", version.ref = "glide-ksp" }
 

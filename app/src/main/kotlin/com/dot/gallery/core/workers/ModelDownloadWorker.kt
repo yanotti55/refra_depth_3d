@@ -57,6 +57,20 @@ class ModelDownloadWorker @AssistedInject constructor(
             setProgress(workDataOf(KEY_PROGRESS to 0f, KEY_STATUS to "Starting download..."))
             modelManager.updateDownloadProgress(group, 0f)
 
+            // The pinned depth model has no approved public artifact endpoint. WithML builds
+            // carry the exact SHA-256-verified asset, so restoring it is an on-device copy rather
+            // than a network transfer. NoML builds keep the SAF verified-install flow instead.
+            if (group == ModelGroup.DEPTH_PHOTO) {
+                if (modelManager.installBundledModels(group)) {
+                    modelManager.onDownloadComplete(group)
+                    setProgress(workDataOf(KEY_PROGRESS to 100f, KEY_STATUS to "Installed"))
+                    return@withContext Result.success()
+                }
+                val error = "The verified 3D photo model is not bundled in this build. Install the pinned file from the 3D photo screen."
+                modelManager.onDownloadFailed(group, error)
+                return@withContext Result.failure(workDataOf(KEY_ERROR to error))
+            }
+
             // Create notification channel and show foreground notification
             createNotificationChannel()
             setForeground(createForegroundInfo(0))
@@ -314,13 +328,23 @@ class ModelDownloadWorker @AssistedInject constructor(
  * Extension function to start a model download for a single feature [group].
  */
 fun WorkManager.downloadModels(group: ModelGroup) {
-    val constraints = Constraints.Builder()
-        .setRequiredNetworkType(NetworkType.CONNECTED)
-        .setRequiresStorageNotLow(true)
-        .build()
+    val requestBuilder = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
+        .apply {
+            // The WithML depth model is restored from app assets, so requiring a network would
+            // incorrectly leave the Install action queued forever while offline.
+            if (group != ModelGroup.DEPTH_PHOTO) {
+                setConstraints(
+                    Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .setRequiresStorageNotLow(true)
+                        .build()
+                )
+            } else {
+                setConstraints(Constraints.Builder().setRequiresStorageNotLow(true).build())
+            }
+        }
 
-    val request = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
-        .setConstraints(constraints)
+    val request = requestBuilder
         .addTag(ModelDownloadWorker.TAG)
         .setInputData(workDataOf(ModelDownloadWorker.KEY_GROUP to group.name))
         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30_000L, java.util.concurrent.TimeUnit.MILLISECONDS)

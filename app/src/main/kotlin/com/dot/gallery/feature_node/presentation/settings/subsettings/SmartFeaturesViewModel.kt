@@ -68,7 +68,9 @@ class SmartFeaturesViewModel @Inject constructor(
     )
 
     fun downloadModels(group: ModelGroup) {
-        if (!modelManager.hasInternetPermission) return
+        // WithML builds restore the pinned 3D photo model from local assets, so it remains
+        // installable even in the offline variant. Other groups still require INTERNET.
+        if (!modelManager.hasInternetPermission && group != ModelGroup.DEPTH_PHOTO) return
         workManager.downloadModels(group)
     }
 

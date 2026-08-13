@@ -55,6 +55,7 @@ enum class ModelStatus {
  *  - [CUTOUT]: MobileSAM models for the subject-cutout feature in the media viewer.
  *  - [FACE_DETECT]: UltraFace RFB-320 detector for the editor's auto face-blur.
  *  - [FACE_RECOGNITION]: ArcFace embedding model for on-device Person grouping.
+ *  - [DEPTH_PHOTO]: Depth Anything V2 Small for on-device 3D photo generation.
  */
 enum class ModelGroup(val subDir: String, val files: List<String>) {
     SEARCH(
@@ -76,6 +77,12 @@ enum class ModelGroup(val subDir: String, val files: List<String>) {
     FACE_RECOGNITION(
         subDir = "face_recog",
         files = listOf("arcface.onnx")
+    ),
+
+    /** Depth Anything V2 Small relative-depth model used by the 3D photo feature. */
+    DEPTH_PHOTO(
+        subDir = "depth_photo",
+        files = listOf("depth_anything_v2_vits.onnx")
     );
 
     companion object {
@@ -149,6 +156,35 @@ class ModelManager @Inject constructor(
     suspend fun initializeModels() = mutex.withLock {
         withContext(Dispatchers.IO) {
             ModelGroup.entries.forEach { group -> initializeGroup(group) }
+        }
+    }
+
+    /**
+     * Restores a verified model that is bundled in this build. This is used after a user deletes
+     * the depth-photo model from the manager. It deliberately never fetches an unverified mirror.
+     */
+    suspend fun installBundledModels(group: ModelGroup): Boolean = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            if (!BuildConfig.ML_MODELS_BUNDLED) return@withContext false
+            copyBundledModels(group)
+            val installed = checkModelsPresent(group)
+            flows(group).status.value = if (installed) ModelStatus.READY else ModelStatus.NOT_INSTALLED
+            installed
+        }
+    }
+
+    /** Re-read one model group after a verified external installation. */
+    suspend fun refreshInstallation(group: ModelGroup) {
+        mutex.withLock {
+            withContext(Dispatchers.IO) {
+                fileInfoCache.remove(group)
+                flows(group).apply {
+                    status.value = if (checkModelsPresent(group)) ModelStatus.READY else ModelStatus.NOT_INSTALLED
+                    progress.value = 0f
+                    error.value = null
+                    info.value = DownloadInfo()
+                }
+            }
         }
     }
 
@@ -353,7 +389,8 @@ class ModelManager @Inject constructor(
             "mobile_sam_image_encoder.onnx" to "580f5fb648ea1062c0aabc26217aed56921985f03f0cbbd852bba81d760cc749",
             "sam_mask_decoder_single.onnx" to "93915fc7c993ab9d59ab8c9ccd3bce37f7509c81ab4150a74abd4d2abbd8570d",
             "version-RFB-320.onnx" to "34cd7e60aeff28744c657de7a3dc64e872d506741de66987f3426f2b79f88017",
-            "arcface.onnx" to "ffe014a45c9488506719d37fd578ece6661bb385535b36e8039975fa5d4683db"
+            "arcface.onnx" to "ffe014a45c9488506719d37fd578ece6661bb385535b36e8039975fa5d4683db",
+            "depth_anything_v2_vits.onnx" to "a0a8cbee1915ec139efd02bb5703572ff1a3f585d6ee6e64ad368ffbd2eba19e"
         )
     }
 }

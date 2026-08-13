@@ -1,10 +1,15 @@
 *.iml
 .gradle
+/.gradle-user-home/
+/.android-user-home/
+/.depth-photo-export-venv/
 /local.properties
 /.idea
 .DS_Store
 /build
 /captures
+/artifacts/depth-photo-eval/
+/logs/
 .externalNativeBuild
 .cxx
 local.properties
@@ -17,6 +22,7 @@ api.properties
 
 # Signing material (PQC hybrid signing, #901) — never commit
 new_release.jks
+release_key.jks
 *.lineage
 *.keystore
 
@@ -30,3 +36,25 @@ ml-models/segment/
 # >>> ml-models split (managed) — reassembled at build time, do not commit
 ml-models/src/main/assets/arcface.onnx
 # <<< ml-models split (managed)
+
+# Local prototype / backup hygiene: keep generated outputs, model artifacts,
+# credentials, and machine-specific instructions out of `git add .`.
+/AGENTS.md
+**/__pycache__/
+*.py[cod]
+*.apk
+*.aab
+*.apks
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.onnx
+*.tflite
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+.env
+.env.*

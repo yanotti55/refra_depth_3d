@@ -477,6 +477,11 @@
     <string name="ai_models_group_face_recognition_download_summary">Download the ArcFace model (~130 MB)</string>
     <string name="ai_models_group_face_recognition_ready_summary">On-device People grouping is available in the Library</string>
     <string name="ai_models_source_face_recognition_url">huggingface.co/garavv/arcface-onnx</string>
+    <string name="ai_models_group_depth_photo_title">3D Photo Depth</string>
+    <string name="ai_models_group_depth_photo_desc">Depth Anything V2 Small creates a relative depth map locally for natural 3D photo parallax.</string>
+    <string name="ai_models_group_depth_photo_download_summary">Install the verified 3D photo depth model (~99 MB)</string>
+    <string name="ai_models_group_depth_photo_ready_summary">3D photo generation is available in the media viewer</string>
+    <string name="ai_models_source_depth_photo_url">github.com/DepthAnything/Depth-Anything-V2</string>
 
     <!-- New Category System -->
     <string name="add_category">Add category</string>

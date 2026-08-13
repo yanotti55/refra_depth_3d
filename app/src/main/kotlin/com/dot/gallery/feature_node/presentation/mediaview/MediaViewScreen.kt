@@ -104,6 +104,7 @@ import com.dot.gallery.core.Settings.Misc.rememberShowMediaViewDateHeader
 import com.dot.gallery.core.Settings.Misc.rememberVideoAutoplay
 import com.dot.gallery.core.decoder.format.ImageReencoder
 import com.dot.gallery.core.navigateUp
+import com.dot.gallery.core.navigate
 import com.dot.gallery.core.presentation.components.OverwriteFallbackSheet
 import com.dot.gallery.core.presentation.components.util.swipe
 import com.dot.gallery.core.setFollowTheme
@@ -1303,6 +1304,9 @@ fun <T : Media> MediaViewScreen(
                 },
                 onLock = {
                     isLocked = !isLocked
+                },
+                onOpenDepthPhoto = currentMedia?.takeIf { it.isImage }?.let { media ->
+                    { eventHandler.navigate(com.dot.gallery.feature_node.presentation.util.Screen.DepthPhotoScreen.mediaUri(media.getUri().toString())) }
                 },
                 castButton = if (fcastVm.isCastAvailable()) { { followTheme ->
                     CastButton(

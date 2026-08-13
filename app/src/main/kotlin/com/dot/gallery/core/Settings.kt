@@ -378,6 +378,17 @@ object Settings {
 
     }
 
+    /** Preferences scoped to the local 3D-photo viewer. */
+    object DepthPhoto {
+        private val MOTION_ENABLED = booleanPreferencesKey("depth_photo_motion_enabled")
+
+        @Composable
+        fun rememberMotionEnabled() = rememberPreference(
+            key = MOTION_ENABLED,
+            defaultValue = true,
+        )
+    }
+
     object Misc {
         private val USER_CHOICE_MEDIA_MANAGER = booleanPreferencesKey("use_media_manager")
 

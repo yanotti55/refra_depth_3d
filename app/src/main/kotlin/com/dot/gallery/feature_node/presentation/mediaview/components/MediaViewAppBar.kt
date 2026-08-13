@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MotionPhotosOn
 import androidx.compose.material.icons.outlined.MotionPhotosPaused
 import androidx.compose.material.icons.outlined.ScreenRotationAlt
+import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -96,6 +97,7 @@ fun MediaViewAppBar(
     onGoBack: () -> Unit,
     onShowInfo: () -> Unit,
     onLock: () -> Unit,
+    onOpenDepthPhoto: (() -> Unit)? = null,
     isImageDark: Boolean = false,
     autoContrast: Boolean = false,
     castButton: @Composable ((followTheme: Boolean) -> Unit)? = null,
@@ -241,6 +243,11 @@ fun MediaViewAppBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     castButton?.invoke(followTheme)
+                    if (onOpenDepthPhoto != null && !isVideo) {
+                        IconButton(onClick = onOpenDepthPhoto) {
+                            Icon(Icons.Outlined.ViewInAr, contentDescription = "3D photo", tint = contentColor)
+                        }
+                    }
 
                     this@Column.AnimatedVisibility(
                         visible = showInfo,

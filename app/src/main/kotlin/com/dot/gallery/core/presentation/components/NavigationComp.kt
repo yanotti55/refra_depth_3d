@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.Stable
@@ -105,6 +106,7 @@ import com.dot.gallery.feature_node.presentation.library.LibraryScreen
 import com.dot.gallery.feature_node.presentation.location.LocationTimelineScreen
 import com.dot.gallery.feature_node.presentation.location.LocationsViewModel
 import com.dot.gallery.feature_node.presentation.mediaview.MediaViewScreenRoute
+import com.dot.gallery.feature_node.depthphoto.presentation.DepthPhotoScreen
 import com.dot.gallery.feature_node.presentation.mediaview.rememberedDerivedState
 import com.dot.gallery.feature_node.presentation.search.SearchScreen
 import com.dot.gallery.feature_node.presentation.search.SearchViewModel
@@ -679,6 +681,24 @@ fun NavigationComp(
                         albumsViewModel.removeAlbumFromGroup(gId, albumId)
                     }
                 )
+            }
+            composable(
+                route = Screen.DepthPhotoScreen.mediaUri(),
+                arguments = listOf(
+                    navArgument(name = "mediaUri") { type = NavType.StringType },
+                    navArgument(name = "viewerSession") { type = NavType.StringType },
+                )
+            ) { backStackEntry ->
+                // Native SurfaceView instances cannot safely be restored after a
+                // detached Filament view. Key the complete host by this unique
+                // navigation entry so AndroidView creates a new Frame/Surface.
+                key(backStackEntry.id) {
+                    DepthPhotoScreen(
+                        mediaUri = backStackEntry.arguments?.getString("mediaUri").orEmpty(),
+                        viewerSession = backStackEntry.arguments?.getString("viewerSession").orEmpty(),
+                        onBack = { navController.popBackStack() },
+                    )
+                }
             }
             composable(
                 route = Screen.CollectionAlbumSelectorScreen.collectionName(),

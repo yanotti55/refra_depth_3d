@@ -1,0 +1,14 @@
+material {
+    name : "DepthPhotoUnlit",
+    shadingModel : unlit,
+    blending : transparent,
+    depthWrite : true,
+    culling : none,
+    parameters : [
+        { type : sampler2d, name : color },
+        { type : sampler2d, name : inverseDepth },
+        { type : float, name : depthStrength }
+    ]
+}
+vertex { void materialVertex(inout MaterialVertexInputs material) { material.worldPosition.z -= texture(materialParams_inverseDepth, getUV0()).r * materialParams_depthStrength; } }
+fragment { void material(inout MaterialInputs material) { prepareMaterial(material); material.baseColor = texture(materialParams_color, getUV0()); } }
